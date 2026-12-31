@@ -2,6 +2,47 @@
 
 Alexandria University, Faculty of Engineering — Introduction to AI (Fall 2026).
 
+## Problem 1: Regression ([`Lab3AProb1.ipynb`](./Lab3AProb1.ipynb))
+
+House price prediction on the **California Houses** dataset using **Linear Regression** with and without **L1 Regularization (Lasso)**, implemented from scratch in NumPy and trained with **Batch Gradient Descent** and **Stochastic Gradient Descent** (Numba-accelerated).
+
+### Dataset & Preprocessing
+
+- **Source:** California Houses dataset (`California_Houses.csv`) — 20,640 samples (after `.dropna()`), predicting `Median_House_Value` (USD) from 13 numeric features (`Median_Income`, `Median_Age`, `Tot_Rooms`, `Tot_Bedrooms`, `Population`, `Households`, `Latitude`, `Longitude`, `Distance_to_coast`, `Distance_to_LA`, `Distance_to_SanDiego`, `Distance_to_SanJose`, `Distance_to_SanFrancisco`).
+- **Split:** Randomly split into **70% train (14,448) / 15% validation (3,096) / 15% test (3,096)** using two `train_test_split` calls (`test_size=0.30`, then `test_size=0.50`) with `random_state=42`.
+- **Scaling:** Both features (`x_scaler`) and target (`y_scaler`) standardized using `StandardScaler` fitted on the training set only to prevent data leakage. Predictions are inverse-transformed back to USD (`to_dollars`) for MSE and $R^2$ evaluation.
+
+### Models, Optimizers & Tuning
+
+1. **Models (from scratch in NumPy)**
+   - `LinearRegression`: minimizes Mean Squared Error $\frac{1}{m}\sum (\hat{y}_i - y_i)^2$ with zero-initialized weights and bias.
+   - `L1Regression`: extends `LinearRegression` by adding the L1 penalty $\lambda \sum |w_j|$ to the loss and $\lambda \cdot \text{sign}(w)$ to the weight gradients.
+
+2. **Optimizers**
+   - `BatchGD`: full-batch gradient descent (`alpha=0.05`, `tol=1e-6`, `max_passes=10000`) with early stopping on non-finite loss or $|\text{prev} - \text{cur}| < \text{tol}$.
+   - `StochasticGD`: per-sample SGD with shuffled epoch permutations (`np.random.default_rng(42)`), Numba-compiled inner epoch loop (`@njit(cache=True)`), `alpha=0.0005`, `tol=1e-6`, `max_passes=5000`, `decay=0.0`.
+
+3. **L1 Regularization Tuning**
+   - Tuned `lambda ∈ {0.0001, 0.001, 0.01, 0.1}` on the standardized validation set:
+     - **Batch GD:** `best_lam = 0.0001` (validation MSE: `0.36802` scaled).
+     - **Stochastic GD:** `best_lam = 0.01` (validation MSE: `0.39695` scaled).
+
+### Results & Training Cost
+
+MSE is reported in $\text{\$}^2$ (original USD scale) across all splits:
+
+| Model | Train MSE | Train $R^2$ | Val MSE | Val $R^2$ | Test MSE | Test $R^2$ | Passes | Time (s) |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Linear (Batch GD) | **4.75e+09** | **0.6454** | **4.929e+09** | **0.6216** | **4.403e+09** | **0.667** | 1276 | 2.61 |
+| L1 `lam=0.0001` (Batch GD) | 4.751e+09 | **0.6454** | 4.93e+09 | 0.6215 | 4.404e+09 | 0.6669 | **1237** | **1.59** |
+| Linear (Stochastic GD) | 5.272e+09 | 0.6065 | 5.472e+09 | 0.58 | 4.961e+09 | 0.6248 | 5000 | 7.15 |
+| L1 `lam=0.01` (Stochastic GD) | 5.11e+09 | 0.6185 | 5.318e+09 | 0.5918 | 4.717e+09 | 0.6433 | 3449 | 5.17 |
+
+- **Batch GD vs. Stochastic GD:** Batch GD achieved lower MSE and higher $R^2$ across all splits in fewer passes and less wall-clock time, whereas unregularized SGD hit the `5000`-pass cap due to noisy per-sample updates with a fixed learning rate (`decay=0.0`).
+- **Effect of L1 Regularization:** With Batch GD, `lam=0.0001` closely matched unregularized Linear Regression while converging slightly faster (`1237` vs `1276` passes). With Stochastic GD, `lam=0.01` improved generalization (test $R^2$ `0.6433` vs `0.6248`), converged earlier (`3449` vs `5000` passes), and shrank weaker standardized weights (e.g., `Households`, `Distance_to_SanDiego`, `Distance_to_SanJose`) near zero.
+
+The notebook also reports the learned standardized weights for all 13 features and a sample inference test comparing actual vs. predicted prices in USD on 5 unseen test houses.
+
 ## Problem 2: Classification & Clustering ([`Lab3AProb2.ipynb`](./Lab3AProb2.ipynb))
 
 Music genre classification on the **GTZAN** dataset using a supervised classifier implemented from scratch (**Softmax Regression**) and two unsupervised clustering algorithms adapted as classifiers (**PCA + K-Means** and **PCA + DBSCAN**).
@@ -51,4 +92,4 @@ The notebook also includes sample inference comparing predictions across all thr
 
 ## Notes
 
-- Datasets are not tracked in this repository. Update the `pd.read_csv(...)` path in `Lab3AProb2.ipynb` to match your local location of `features_30_sec.csv`.
+- Datasets are not tracked in this repository. Update `DATA_PATH` in `Lab3AProb1.ipynb` (`California_Houses.csv`) and the `pd.read_csv(...)` path in `Lab3AProb2.ipynb` (`features_30_sec.csv`) to match your local dataset locations.
