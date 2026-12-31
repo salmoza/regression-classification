@@ -8,7 +8,7 @@ House price prediction on the **California Houses** dataset using **Linear Regre
 
 ### Dataset & Preprocessing
 
-- **Source:** California Houses dataset (`California_Houses.csv`) — 20,640 samples (after `.dropna()`), predicting `Median_House_Value` (USD) from 13 numeric features (`Median_Income`, `Median_Age`, `Tot_Rooms`, `Tot_Bedrooms`, `Population`, `Households`, `Latitude`, `Longitude`, `Distance_to_coast`, `Distance_to_LA`, `Distance_to_SanDiego`, `Distance_to_SanJose`, `Distance_to_SanFrancisco`).
+- **Source:** [California Houses dataset](https://drive.google.com/file/d/1uKJQD-SxBI6XqUnyRXv6GKrex0Y9QYKk/view) (`California_Houses.csv`) — 20,640 samples (after `.dropna()`), predicting `Median_House_Value` (USD) from 13 numeric features (`Median_Income`, `Median_Age`, `Tot_Rooms`, `Tot_Bedrooms`, `Population`, `Households`, `Latitude`, `Longitude`, `Distance_to_coast`, `Distance_to_LA`, `Distance_to_SanDiego`, `Distance_to_SanJose`, `Distance_to_SanFrancisco`).
 - **Split:** Randomly split into **70% train (14,448) / 15% validation (3,096) / 15% test (3,096)** using two `train_test_split` calls (`test_size=0.30`, then `test_size=0.50`) with `random_state=42`.
 - **Scaling:** Both features (`x_scaler`) and target (`y_scaler`) standardized using `StandardScaler` fitted on the training set only to prevent data leakage. Predictions are inverse-transformed back to USD (`to_dollars`) for MSE and $R^2$ evaluation.
 
@@ -49,7 +49,7 @@ Music genre classification on the **GTZAN** dataset using a supervised classifie
 
 ### Dataset & Preprocessing
 
-- **Source:** GTZAN Music Genre Classification (`features_30_sec.csv`) — 1,000 audio clips (30 s each) across 10 balanced genres (100 clips per genre: `blues`, `classical`, `country`, `disco`, `hiphop`, `jazz`, `metal`, `pop`, `reggae`, `rock`), with 0 missing values.
+- **Source:** [GTZAN Music Genre Classification](https://www.kaggle.com/datasets/andradaolteanu/gtzan-dataset-music-genre-classification?resource=download) (`features_30_sec.csv`) — 1,000 audio clips (30 s each) across 10 balanced genres (100 clips per genre: `blues`, `classical`, `country`, `disco`, `hiphop`, `jazz`, `metal`, `pop`, `reggae`, `rock`), with 0 missing values.
 - **Feature Selection:** Dropped `filename` and `length`, retaining 57 numeric audio features and the `label` target column.
 - **Encoding & Split:** Genres encoded as integers `0–9` with `LabelEncoder`. Split into **70% train (700) / 15% validation (150) / 15% test (150)** using two stratified `train_test_split` calls with `random_state=42`.
 - **Scaling:** Standardized features (zero mean, unit variance) using `StandardScaler` fitted on the training set only, then applied to validation and test sets to prevent data leakage.
