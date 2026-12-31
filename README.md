@@ -29,7 +29,7 @@ House price prediction on the **California Houses** dataset using **Linear Regre
 
 ### Results & Training Cost
 
-MSE is reported in $\text{\$}^2$ (original USD scale) across all splits:
+MSE is reported in USD² across all splits:
 
 | Model | Train MSE | Train $R^2$ | Val MSE | Val $R^2$ | Test MSE | Test $R^2$ | Passes | Time (s) |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
